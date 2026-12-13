@@ -1,17 +1,47 @@
-from openai import OpenAI
+from google import genai
+
 from .config import settings
 
 
-def generate_content_brief(objective: str, audience: str, format: str = "Reel", product: str = "STRAUVA hair oil"):
-    if not settings.openai_api_key:
+def generate_content_brief(
+    objective: str,
+    audience: str = "people in Kerala worried about hair fall",
+    product: str = "hair oil",
+    format: str = "Reel",
+    **extra,
+) -> dict:
+    if not settings.gemini_api_key:
         return {
             "status": "needs_api_key",
-            "message": "Set OPENAI_API_KEY in the deployment environment to enable AI content generation.",
-            "inputs": {"objective": objective, "audience": audience, "format": format, "product": product},
+            "message": "Set GEMINI_API_KEY in your .env file.",
+            "inputs": {"objective": objective, "audience": audience},
         }
-    client = OpenAI(api_key=settings.openai_api_key)
-    prompt = f"""You are the content strategist for {settings.brand_name}, a {settings.brand_category} brand in {settings.target_market}. Brand voice: {settings.brand_voice}.
-Create an original {format} concept for {product}. Objective: {objective}. Audience: {audience}.
-Return a concept, first-2-second hook, shot-by-shot plan, on-screen text, voiceover, caption, CTA, 5-8 relevant hashtags, production notes, and one measurable hypothesis. Avoid guaranteed medical/cosmetic claims, fake testimonials, engagement bait, and copying competitors. Flag claims that need substantiation."""
-    response = client.responses.create(model=settings.openai_model, input=prompt)
-    return {"status": "draft_created", "brand": settings.brand_name, "content": response.output_text}
+
+    client = genai.Client(api_key=settings.gemini_api_key)
+    prompt = f"""You are the content strategist for {settings.brand_name}, a {settings.brand_category} brand.
+Brand voice: {settings.brand_voice}
+Market: {settings.target_market}
+
+Create an original {format} concept for {product}.
+Objective: {objective}
+Audience: {audience}
+
+Return:
+1. Concept (2 lines)
+2. Hook for the first 2 seconds (in Malayalam)
+3. Shot-by-shot plan with a Malayalam voiceover line for each shot (about 20-30 seconds total)
+4. Caption in Malayalam, with a clear call to action
+5. 8 relevant hashtags
+
+Rules: never claim to cure any condition or promise guaranteed results.
+Use only mild, evidence-conscious wording about hair care."""
+
+    response = client.models.generate_content(
+        model=settings.gemini_model, contents=prompt
+    )
+    return {
+        "status": "draft_created",
+        "brand": settings.brand_name,
+        "approval_required": settings.approval_required,
+        "brief": response.text,
+    }

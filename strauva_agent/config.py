@@ -13,6 +13,9 @@ class Settings(BaseSettings):
     meta_access_token: str = ""
     openai_api_key: str = ""
     openai_model: str = "gpt-4.1-mini"
+    gemini_api_key: str = ""
+    gemini_model: str = "gemini-3.5-flash-lite"
+       
     approval_required: bool = True
 
 
