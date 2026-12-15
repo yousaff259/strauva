@@ -24,8 +24,9 @@ This is source code, not a deployed connector and not a guarantee of viral growt
 2. Create and activate a virtual environment.
 3. Install dependencies: pip install -r requirements.txt.
 4. Copy .env.example to .env and fill in credentials. Never commit .env.
-5. Run: python -m strauva_agent.server.
-6. Local MCP endpoint: http://127.0.0.1:8000/mcp.
+5. Generate a long random MCP_ACCESS_TOKEN and set it in .env.
+6. Run: python -m strauva_agent.server.
+7. Local MCP endpoint: http://127.0.0.1:8000/mcp. Send Authorization: Bearer <MCP_ACCESS_TOKEN> with every request.
 
 ## Meta setup
 
@@ -57,7 +58,9 @@ Set at least one of OPENAI_API_KEY or GEMINI_API_KEY. OpenAI is preferred when b
 
 Deploy as a Docker web service on a host that supports HTTPS and runtime port configuration. The server reads the host-provided PORT environment variable and defaults to 8000 locally.
 
-Before making the MCP endpoint publicly accessible, configure transport-level authentication (OAuth or a host-supported access gateway). Do not expose an unauthenticated credential-bearing MCP server to the internet. Set secrets in the host's environment-variable panel, not in GitHub.
+The MCP endpoint is protected by bearer-token authentication. Set a strong, unique MCP_ACCESS_TOKEN in the hosting provider's secret-variable panel before deployment. Every MCP client request must include the header Authorization: Bearer <MCP_ACCESS_TOKEN>. The server fails to start if the token is missing. Never put the token in source code, GitHub, screenshots or chat messages.
+
+Set secrets in the host's environment-variable panel, not in GitHub.
 
 ## Safety and limitations
 
