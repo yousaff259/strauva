@@ -1,7 +1,9 @@
 import os
 
+import uvicorn
 from mcp.server.fastmcp import FastMCP
 
+from .auth import BearerTokenAuthMiddleware
 from .config import settings
 from .content import generate_content_brief
 from .instagram import (
@@ -119,4 +121,6 @@ def publish_ready_reel(creation_id: str, approved: bool = False) -> dict:
 
 
 if __name__ == "__main__":
-    mcp.run(transport="streamable-http")
+    # Fail closed: never start a publicly reachable MCP server without authentication.
+    app = BearerTokenAuthMiddleware(mcp.streamable_http_app(), settings.mcp_access_token)
+    uvicorn.run(app, host="0.0.0.0", port=int(os.getenv("PORT", "8000")))
