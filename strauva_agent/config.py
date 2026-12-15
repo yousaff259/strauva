@@ -15,7 +15,7 @@ class Settings(BaseSettings):
     openai_model: str = "gpt-4.1-mini"
     gemini_api_key: str = ""
     gemini_model: str = "gemini-3.5-flash-lite"
-       
+    mcp_access_token: str = ""
     approval_required: bool = True
 
 
