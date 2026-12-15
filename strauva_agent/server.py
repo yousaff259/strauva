@@ -1,3 +1,5 @@
+import os
+
 from mcp.server.fastmcp import FastMCP
 
 from .config import settings
@@ -16,12 +18,13 @@ from .research import (
     generate_weekly_calendar,
 )
 
+# Cloud platforms inject PORT at runtime; local development defaults to 8000.
 mcp = FastMCP(
     settings.app_name,
     stateless_http=True,
     json_response=True,
     host="0.0.0.0",
-    port=8000,
+    port=int(os.getenv("PORT", "8000")),
 )
 
 
