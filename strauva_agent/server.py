@@ -15,7 +15,7 @@ def brand_profile() -> dict:
 @mcp.tool()
 def create_content_brief(objective: str, audience: str, format: str = "Reel", product: str = "STRAUVA hair oil") -> dict:
     """Generate an original content concept, script, caption and test hypothesis."""
-    return generate_content_brief(objective, audience, format, product)
+    return return generate_content_brief(objective, audience, product=product, format=format)
 
 
 @mcp.tool()
